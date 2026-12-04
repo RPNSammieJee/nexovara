@@ -1,11 +1,19 @@
 import { useCallback, useState } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import ActivityChart from '../components/dashboard/ActivityChart'
+import AssistantPanel from '../components/dashboard/AssistantPanel'
 import HeroBanner from '../components/dashboard/HeroBanner'
+import LatestActivity from '../components/dashboard/LatestActivity'
+import RecentProjects from '../components/dashboard/RecentProjects'
 import StatCard, { StatCardSkeleton } from '../components/dashboard/StatCard'
 import { demoUser } from '../data/user'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { getActivity, getDashboardStats } from '../services/dashboardService'
+import {
+  getActivity,
+  getDashboardStats,
+  getLatestActivity,
+  getRecentProjects,
+} from '../services/dashboardService'
 import type { TimeRange } from '../types/dashboard'
 
 function DashboardPage() {
@@ -13,9 +21,13 @@ function DashboardPage() {
 
   const fetchStats = useCallback(() => getDashboardStats(), [])
   const fetchActivity = useCallback(() => getActivity(range), [range])
+  const fetchProjects = useCallback(() => getRecentProjects(), [])
+  const fetchFeed = useCallback(() => getLatestActivity(), [])
 
   const stats = useAsyncData(fetchStats)
   const activity = useAsyncData(fetchActivity)
+  const projects = useAsyncData(fetchProjects)
+  const feed = useAsyncData(fetchFeed)
 
   return (
     <div className="space-y-6">
@@ -48,14 +60,28 @@ function DashboardPage() {
         )}
       </section>
 
-      <ActivityChart
-        range={range}
-        onRangeChange={setRange}
-        points={activity.data}
-        loading={activity.loading}
-        error={activity.error}
-        onRetry={activity.retry}
-      />
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <ActivityChart
+            range={range}
+            onRangeChange={setRange}
+            points={activity.data}
+            loading={activity.loading}
+            error={activity.error}
+            onRetry={activity.retry}
+          />
+        </div>
+        <AssistantPanel />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <RecentProjects
+          projects={projects.data}
+          error={projects.error}
+          onRetry={projects.retry}
+        />
+        <LatestActivity items={feed.data} error={feed.error} onRetry={feed.retry} />
+      </div>
 
       <p className="text-center text-xs text-slate-500">
         Showing demo data. Live metrics arrive once the backend is connected.
