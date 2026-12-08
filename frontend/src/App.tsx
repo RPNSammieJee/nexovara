@@ -2,15 +2,20 @@ import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import ResearchPage from './pages/ResearchPage'
 import { navItems } from './data/navigation'
+
+// Paths that have a real page. Everything else still uses the placeholder.
+const builtPaths = new Set(['/', '/research'])
 
 function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="research" element={<ResearchPage />} />
         {navItems
-          .filter((item) => item.path !== '/')
+          .filter((item) => !builtPaths.has(item.path))
           .map((item) => (
             <Route
               key={item.path}
