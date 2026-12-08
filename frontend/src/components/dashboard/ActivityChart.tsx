@@ -63,8 +63,8 @@ function Chart({ points }: { points: ActivityPoint[] }) {
   const baseline = PAD.top + PLOT_H
 
   const series = [
-    { key: 'queries' as const, color: '#7c5cff', gradient: 'nx-area-queries' },
-    { key: 'insights' as const, color: '#28a5ff', gradient: 'nx-area-insights' },
+    { key: 'queries' as const, color: 'var(--color-nx-violet)', gradient: 'nx-area-queries' },
+    { key: 'insights' as const, color: 'var(--color-nx-blue)', gradient: 'nx-area-insights' },
   ]
 
   const labelEvery = Math.ceil(n / 6)

@@ -3,10 +3,11 @@ import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Send, Sparkles } from 'lucide-react'
 import { suggestedPrompts } from '../../data/assistantPrompts'
-import { demoUser } from '../../data/user'
+import { useProfile } from '../../store/settingsStore'
 
 function AssistantPanel() {
   const navigate = useNavigate()
+  const profile = useProfile()
   const [question, setQuestion] = useState('')
 
   const ask = (text: string) => {
@@ -20,7 +21,7 @@ function AssistantPanel() {
     ask(question)
   }
 
-  const firstName = demoUser.name.split(' ')[0]
+  const firstName = profile.name.split(' ')[0]
 
   return (
     <section

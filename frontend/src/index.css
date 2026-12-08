@@ -28,3 +28,13 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
+/* Honors the "Reduce motion" setting. */
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

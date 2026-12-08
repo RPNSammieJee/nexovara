@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { X } from 'lucide-react'
 import Logo from '../common/Logo'
 import { navItems } from '../../data/navigation'
+import { getInitials, useProfile } from '../../store/settingsStore'
 
 interface SidebarProps {
   isOpen: boolean
@@ -9,6 +10,8 @@ interface SidebarProps {
 }
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const profile = useProfile()
+
   return (
     <>
       {isOpen && (
@@ -73,13 +76,11 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
               className="flex h-9 w-9 items-center justify-center rounded-full bg-nx-panel text-sm font-semibold text-nx-text"
               aria-hidden="true"
             >
-              DU
+              {getInitials(profile.name)}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-nx-text">
-                Demo User
-              </p>
-              <p className="truncate text-xs text-slate-400">Researcher</p>
+              <p className="truncate text-sm font-medium text-nx-text">{profile.name}</p>
+              <p className="truncate text-xs text-slate-400">{profile.role}</p>
             </div>
           </div>
         </div>

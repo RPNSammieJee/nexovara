@@ -6,7 +6,7 @@ import HeroBanner from '../components/dashboard/HeroBanner'
 import LatestActivity from '../components/dashboard/LatestActivity'
 import RecentProjects from '../components/dashboard/RecentProjects'
 import StatCard, { StatCardSkeleton } from '../components/dashboard/StatCard'
-import { demoUser } from '../data/user'
+import { useProfile } from '../store/settingsStore'
 import { useAsyncData } from '../hooks/useAsyncData'
 import {
   getActivity,
@@ -17,6 +17,7 @@ import {
 import type { TimeRange } from '../types/dashboard'
 
 function DashboardPage() {
+  const profile = useProfile()
   const [range, setRange] = useState<TimeRange>('30d')
 
   const fetchStats = useCallback(() => getDashboardStats(), [])
@@ -31,7 +32,7 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <HeroBanner userName={demoUser.name} />
+      <HeroBanner userName={profile.name} />
 
       <section aria-label="Overview statistics">
         {stats.error ? (

@@ -6,10 +6,18 @@ import LibraryPage from './pages/LibraryPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ProjectsPage from './pages/ProjectsPage'
 import ResearchPage from './pages/ResearchPage'
+import SettingsPage from './pages/SettingsPage'
 import { navItems } from './data/navigation'
 
 // Paths that have a real page. Everything else still uses the placeholder.
-const builtPaths = new Set(['/', '/research', '/library', '/projects', '/agents'])
+const builtPaths = new Set([
+  '/',
+  '/research',
+  '/library',
+  '/projects',
+  '/agents',
+  '/settings',
+])
 
 function App() {
   return (
@@ -20,6 +28,7 @@ function App() {
         <Route path="library" element={<LibraryPage />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="agents" element={<AgentsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         {navItems
           .filter((item) => !builtPaths.has(item.path))
           .map((item) => (
