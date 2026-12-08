@@ -1,0 +1,98 @@
+import type { LibraryDocument } from '../types/library'
+
+// DEMO DATA: invented documents, not real files. Replaced by API responses later.
+const hoursAgo = (hours: number) =>
+  new Date(Date.now() - hours * 3_600_000).toISOString()
+
+export function buildMockDocuments(): LibraryDocument[] {
+  return [
+    {
+      id: 'd1',
+      title: 'AI Research Report',
+      type: 'pdf',
+      pages: 42,
+      sizeKb: 3180,
+      addedAt: hoursAgo(1),
+      status: 'indexed',
+      tags: ['AI', 'trends'],
+      summary: 'Sample report on adoption trends. Placeholder text for the demo.',
+    },
+    {
+      id: 'd2',
+      title: 'Education Technology Survey',
+      type: 'pdf',
+      pages: 28,
+      sizeKb: 2240,
+      addedAt: hoursAgo(5),
+      status: 'indexed',
+      tags: ['education', 'survey'],
+      summary: 'Sample survey findings on classroom tools. Placeholder text.',
+    },
+    {
+      id: 'd3',
+      title: 'Future of Work Notes',
+      type: 'docx',
+      pages: 9,
+      sizeKb: 420,
+      addedAt: hoursAgo(26),
+      status: 'processing',
+      tags: ['work', 'notes'],
+      summary: 'Sample working notes. Indexing is simulated as in progress.',
+    },
+    {
+      id: 'd4',
+      title: 'Market Analysis Q3',
+      type: 'pdf',
+      pages: 64,
+      sizeKb: 5120,
+      addedAt: hoursAgo(50),
+      status: 'indexed',
+      tags: ['market', 'finance'],
+      summary: 'Sample quarterly analysis. Placeholder text for the demo.',
+    },
+    {
+      id: 'd5',
+      title: 'Interview Transcript 04',
+      type: 'txt',
+      pages: 6,
+      sizeKb: 38,
+      addedAt: hoursAgo(72),
+      status: 'indexed',
+      tags: ['interview', 'qualitative'],
+      summary: 'Sample transcript from a research interview. Placeholder text.',
+    },
+    {
+      id: 'd6',
+      title: 'Scanned Policy Brief',
+      type: 'pdf',
+      pages: 15,
+      sizeKb: 8900,
+      addedAt: hoursAgo(120),
+      status: 'failed',
+      tags: ['policy'],
+      summary: 'Sample failed document: text could not be extracted (simulated).',
+    },
+    {
+      id: 'd7',
+      title: 'Literature Review Draft',
+      type: 'docx',
+      pages: 18,
+      sizeKb: 760,
+      addedAt: hoursAgo(168),
+      status: 'indexed',
+      tags: ['literature', 'draft'],
+      summary: 'Sample draft review of prior work. Placeholder text.',
+    },
+    {
+      id: 'd8',
+      title: 'Technology Trends Whitepaper',
+      type: 'pdf',
+      pages: 33,
+      sizeKb: 2870,
+      addedAt: hoursAgo(240),
+      status: 'indexed',
+      tags: ['AI', 'whitepaper'],
+      summary: 'Sample whitepaper on emerging technology. Placeholder text.',
+    },
+  ]
+}
