@@ -1,28 +1,11 @@
 import { FileText, FolderOpen, Search } from 'lucide-react'
 import { formatRelativeTime } from '../../utils/time'
-import type { ProjectStatus } from '../../types/overview'
 import type { Project } from '../../types/projects'
+import { projectStatusStyles } from '../../data/projectStatus'
 
-export const statusStyles: Record<ProjectStatus, { label: string; chip: string; bar: string }> = {
-  active: {
-    label: 'Active',
-    chip: 'bg-emerald-500/15 text-emerald-300',
-    bar: 'bg-nx-violet',
-  },
-  'in-progress': {
-    label: 'In Progress',
-    chip: 'bg-nx-blue/15 text-nx-blue',
-    bar: 'bg-nx-blue',
-  },
-  planning: {
-    label: 'Planning',
-    chip: 'bg-slate-500/20 text-slate-300',
-    bar: 'bg-slate-500',
-  },
-}
 
 function ProjectCard({ project }: { project: Project }) {
-  const style = statusStyles[project.status]
+  const style = projectStatusStyles[project.status]
 
   return (
     <li className="flex flex-col rounded-2xl border border-white/10 bg-nx-panel/60 p-5">
