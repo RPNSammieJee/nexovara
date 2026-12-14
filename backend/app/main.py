@@ -1,27 +1,14 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import models  # noqa: F401  (registers the tables)
 from .core.config import settings
-from .db.session import Base, engine
 from .routers import auth, projects
 from .schemas import HealthResponse
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    # Dev convenience only. Alembic migrations replace this in the next step.
-    Base.metadata.create_all(bind=engine)
-    yield
-
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.version,
     description="Backend for the NEXOVARA research workspace. Early development.",
-    lifespan=lifespan,
 )
 
 app.add_middleware(
