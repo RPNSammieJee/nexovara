@@ -1,13 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import ErrorNotice from '../components/common/ErrorNotice'
+import NewProjectForm from '../components/projects/NewProjectForm'
 import ProjectCard from '../components/projects/ProjectCard'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { getProjects } from '../services/projectService'
+import { ApiError } from '../services/apiClient'
+import { deleteProject, getProjects } from '../services/projectService'
 import type { ProjectStatus } from '../types/overview'
+import type { Project } from '../types/projects'
 
 type StatusFilter = 'all' | ProjectStatus
-type SortKey = 'recent' | 'name' | 'progress'
+type SortKey = 'recent' | 'name'
 
 const filterOptions: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -19,13 +22,14 @@ const filterOptions: { value: StatusFilter; label: string }[] = [
 const sortOptions: { value: SortKey; label: string }[] = [
   { value: 'recent', label: 'Recently updated' },
   { value: 'name', label: 'Name (A-Z)' },
-  { value: 'progress', label: 'Progress (high to low)' },
 ]
 
 function ProjectsPage() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('recent')
+  const [showForm, setShowForm] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const fetchProjects = useCallback(() => getProjects(), [])
   const { data, error, retry } = useAsyncData(fetchProjects)
@@ -41,16 +45,32 @@ function ProjectsPage() {
         project.description.toLowerCase().includes(needle)
       )
     })
-    return [...filtered].sort((a, b) => {
-      if (sortKey === 'name') return a.name.localeCompare(b.name)
-      if (sortKey === 'progress') return b.progress - a.progress
-      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    })
+    return [...filtered].sort((a, b) =>
+      sortKey === 'name'
+        ? a.name.localeCompare(b.name)
+        : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+    )
   }, [data, query, statusFilter, sortKey])
 
   const clearFilters = () => {
     setQuery('')
     setStatusFilter('all')
+  }
+
+  const handleCreated = () => {
+    setShowForm(false)
+    retry()
+  }
+
+  const handleDelete = async (project: Project) => {
+    if (!window.confirm(`Delete "${project.name}"? This cannot be undone.`)) return
+    setActionError(null)
+    try {
+      await deleteProject(project.id)
+      retry()
+    } catch (e) {
+      setActionError(e instanceof ApiError ? e.message : 'Could not delete the project.')
+    }
   }
 
   return (
@@ -59,19 +79,28 @@ function ProjectsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Projects</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-400">
-            Organize research into projects. Everything shown here is demo data.
+            Organize research into projects. These are saved to your account.
           </p>
         </div>
-        <button
-          type="button"
-          disabled
-          className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium opacity-50"
-          title="Creating projects arrives with the backend"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          New project
-        </button>
+        {!showForm && (
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-nx-violet to-nx-blue px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-nx-blue"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New project
+          </button>
+        )}
       </header>
+
+      {showForm && <NewProjectForm onCreated={handleCreated} onCancel={() => setShowForm(false)} />}
+
+      {actionError && (
+        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
+          {actionError}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 sm:max-w-md">
@@ -137,19 +166,24 @@ function ProjectsPage() {
       {error ? (
         <ErrorNotice message={error} onRetry={retry} />
       ) : !data ? (
-        <div
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-          role="status"
-          aria-label="Loading projects"
-        >
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-48 animate-pulse rounded-2xl bg-white/5" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading projects">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="h-40 animate-pulse rounded-2xl bg-white/5" />
           ))}
         </div>
       ) : data.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-nx-panel/40 py-12 text-center text-sm text-slate-400">
-          No projects yet. Projects you create will appear here.
-        </p>
+        <div className="rounded-2xl border border-white/10 bg-nx-panel/40 py-12 text-center">
+          <p className="text-sm text-slate-300">You have no projects yet.</p>
+          {!showForm && (
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="mt-3 rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-nx-blue"
+            >
+              Create your first project
+            </button>
+          )}
+        </div>
       ) : visible.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-nx-panel/40 py-12 text-center">
           <p className="text-sm text-slate-300">No projects match your search.</p>
@@ -168,7 +202,7 @@ function ProjectsPage() {
           </p>
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} onDelete={handleDelete} />
             ))}
           </ul>
         </>

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { Bell, Menu, Search } from 'lucide-react'
+import { Bell, LogOut, Menu, Search } from 'lucide-react'
 import Sidebar from './Sidebar'
 import Logo from '../common/Logo'
+import { useAuth } from '../../auth/useAuth'
 
 function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
+  const { user, logout } = useAuth()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -67,6 +69,15 @@ function AppLayout() {
             <span className="hidden rounded-full bg-nx-violet px-3 py-1 text-xs font-semibold text-white sm:inline-block">
               Pro
             </span>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-slate-300 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-nx-blue"
+              aria-label={`Sign out ${user?.fullName ?? ''}`}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
           </div>
         </header>
 

@@ -1,14 +1,17 @@
 import type { ProjectStatus } from './overview'
 
 export interface Project {
-  id: string
+  id: number
   name: string
   description: string
   status: ProjectStatus
-  /** 0 to 100 */
-  progress: number
-  documentCount: number
-  queryCount: number
-  /** ISO 8601 timestamp */
+  /** ISO 8601 timestamps */
+  createdAt: string
   updatedAt: string
+}
+
+export interface NewProject {
+  name: string
+  description: string
+  status: ProjectStatus
 }
