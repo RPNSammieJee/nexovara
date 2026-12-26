@@ -12,5 +12,10 @@ class Settings(BaseSettings):
     access_token_minutes: int = 30
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Document uploads
+    storage_dir: str = "storage"
+    max_upload_mb: int = 10
+    max_pdf_pages: int = 300
+
 
 settings = Settings()

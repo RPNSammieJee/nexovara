@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from ..deps import CurrentUser, DbSession
-from ..models import Project, User
+from ..models import Project, User, Document
 from ..schemas import ProjectCreate, ProjectRead, ProjectUpdate
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -51,6 +51,7 @@ def update_project(
 @router.delete("/{project_id}", status_code=204)
 def delete_project(project_id: int, db: DbSession, user: CurrentUser) -> Response:
     project = _get_owned(db, user, project_id)
+    db.execute(update(Document).where(Document.project_id == project.id).values(project_id=None))
     db.delete(project)
     db.commit()
     return Response(status_code=204)

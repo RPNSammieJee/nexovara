@@ -53,3 +53,30 @@ class ProjectRead(BaseModel):
     status: ProjectStatus
     created_at: datetime
     updated_at: datetime
+
+
+
+DocumentStatus = Literal["processing", "indexed", "failed"]
+
+
+class DocumentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    filename: str
+    size_bytes: int
+    page_count: int
+    chunk_count: int
+    status: DocumentStatus
+    error: str | None
+    project_id: int | None
+    created_at: datetime
+
+
+class ChunkRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    chunk_index: int
+    page_number: int
+    text: str
