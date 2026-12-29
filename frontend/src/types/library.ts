@@ -1,16 +1,14 @@
-export type DocumentType = 'pdf' | 'docx' | 'txt'
-
 export type IndexStatus = 'indexed' | 'processing' | 'failed'
 
 export interface LibraryDocument {
-  id: string
-  title: string
-  type: DocumentType
-  pages: number
-  sizeKb: number
-  /** ISO 8601 timestamp */
-  addedAt: string
+  id: number
+  filename: string
+  sizeBytes: number
+  pageCount: number
+  chunkCount: number
   status: IndexStatus
-  tags: string[]
-  summary: string
+  error: string | null
+  projectId: number | null
+  /** ISO 8601 timestamp */
+  createdAt: string
 }

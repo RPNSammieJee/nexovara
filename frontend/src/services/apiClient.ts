@@ -50,6 +50,8 @@ interface RequestOptions {
   method?: string
   json?: unknown
   form?: Record<string, string>
+  /** Raw body such as FormData for file uploads. */
+  body?: BodyInit
   /** Send the login token. Set false for register and login. */
   auth?: boolean
 }
@@ -59,7 +61,13 @@ async function readDetail(response: Response): Promise<string> {
     const body: unknown = await response.json()
     const detail = (body as { detail?: unknown }).detail
     if (typeof detail === 'string') return detail
-    if (Array.isArray(detail)) return 'Please check the information you entered.'
+    if (Array.isArray(detail)) {
+      const first = detail[0] as { loc?: unknown[]; msg?: string } | undefined
+      const field = first?.loc?.slice(1).join('.')
+      return first?.msg
+        ? `Invalid input${field ? ` (${field})` : ''}: ${first.msg}`
+        : 'Please check the information you entered.'
+    }
   } catch {
     // Not JSON.
   }
@@ -67,11 +75,13 @@ async function readDetail(response: Response): Promise<string> {
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', json, form, auth = true } = options
+  const { method = 'GET', json, form, body: rawBody, auth = true } = options
   const headers: Record<string, string> = {}
   let body: BodyInit | undefined
 
-  if (json !== undefined) {
+  if (rawBody !== undefined) {
+    body = rawBody // FormData: the browser sets the multipart header itself
+  } else if (json !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(json)
   } else if (form) {

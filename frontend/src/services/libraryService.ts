@@ -1,14 +1,43 @@
-import { buildMockDocuments } from '../data/mockLibrary'
 import type { LibraryDocument } from '../types/library'
+import { apiFetch, normalizeApiDate } from './apiClient'
 
-// Components call this function and never import mock data directly.
-// When the FastAPI backend exists, only this file changes.
+// Components call these functions and never call fetch directly.
 
-const SIMULATED_DELAY_MS = 500
+interface ApiDocument {
+  id: number
+  filename: string
+  size_bytes: number
+  page_count: number
+  chunk_count: number
+  status: LibraryDocument['status']
+  error: string | null
+  project_id: number | null
+  created_at: string
+}
 
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const toDocument = (d: ApiDocument): LibraryDocument => ({
+  id: d.id,
+  filename: d.filename,
+  sizeBytes: d.size_bytes,
+  pageCount: d.page_count,
+  chunkCount: d.chunk_count,
+  status: d.status,
+  error: d.error,
+  projectId: d.project_id,
+  createdAt: normalizeApiDate(d.created_at),
+})
 
 export async function getDocuments(): Promise<LibraryDocument[]> {
-  await delay(SIMULATED_DELAY_MS)
-  return buildMockDocuments()
+  const documents = await apiFetch<ApiDocument[]>('/documents')
+  return documents.map(toDocument)
+}
+
+export async function uploadDocument(file: File): Promise<LibraryDocument> {
+  const form = new FormData()
+  form.append('file', file)
+  return toDocument(await apiFetch<ApiDocument>('/documents', { method: 'POST', body: form }))
+}
+
+export async function deleteDocument(id: number): Promise<void> {
+  await apiFetch<void>(`/documents/${id}`, { method: 'DELETE' })
 }
